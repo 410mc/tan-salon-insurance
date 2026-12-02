@@ -126,6 +126,7 @@ def layout(path, title, desc, body, kind, crumbs, faqs=False, extra_head=""):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{attr(title)}"><meta name="twitter:description" content="{attr(desc)}">
 <meta name="twitter:image" content="{SITE}/assets/images/og-image.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/css/styles.css">
+<script src="/assets/js/gtm.js" async></script>
 <script type="application/ld+json">{ld}</script>{extra_head}</head>
 <body>
 {header(path)}
@@ -200,6 +201,12 @@ def page_form():
         "Fill out the personal appearance questionnaire to get a free insurance quote for your tanning salon, salon, spa or booth rental business.",
         body, "ContactPage", [("Home", "/"), ("Free Quote", FORM_PATH)])
 
+def page_thanks():
+    body = f'''<section class="page-hero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Thank you</li></ol></nav>
+<h1>Thank you</h1><p>Your questionnaire was received. We will review your answers and follow up with your free quote.</p></div></section>
+<section class="section"><div class="wrap"><div class="btn-row"><a class="btn navy" href="/">Back to home</a></div></div></section>'''
+    return layout("/thanks/", "Thank You | Tan Salon Insurance", "Thank you for requesting a quote from Tan Salon Insurance.", body, "WebPage", [("Home", "/"), ("Thank you", "/thanks/")]).replace('content="index,follow,max-image-preview:large"', 'content="noindex"')
+
 def page_404():
     body = f'''<section class="page-hero"><div class="wrap"><h1>Page not found</h1><p>That page does not exist. Head back home or request a quote.</p></div></section>
 <section class="section"><div class="wrap"><div class="btn-row"><a class="btn navy" href="/">Go home</a><a class="btn" href="{FORM_PATH}">Get a Free Quote</a></div></div></section>'''
@@ -209,6 +216,8 @@ def main():
     write("index.html", page_home())
     write(FORM_PATH.strip("/") + "/index.html", page_form())
     write("404.html", page_404())
+    write("thanks/index.html", page_thanks())
+    write("assets/js/gtm.js", "window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-PZMTR4J7';document.head.appendChild(s);})();\n")
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"<url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{pr}</priority></url>\n" for p, pr in [("/", "1.0"), (FORM_PATH, "0.9")]) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
@@ -226,10 +235,10 @@ def main():
 - Payment: automatic bank draft monthly, quarterly, semi-annual or annual; Mastercard, Visa, Discover, American Express
 """)
     write("favicon.svg", LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(' aria-hidden="true"', ""))
-    base = "default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
-    jf = ("default-src 'self'; script-src 'self' https://*.jotform.com https://*.jotfor.ms; frame-src https://*.jotform.com https://*.jotfor.ms; "
-          "img-src 'self' data: https://*.jotform.com https://*.jotfor.ms; style-src 'self' 'unsafe-inline' https://*.jotform.com https://*.jotfor.ms; "
-          "font-src 'self' data: https://*.jotform.com https://*.jotfor.ms; connect-src 'self' https://*.jotform.com https://*.jotfor.ms; "
+    base = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; font-src 'self'; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+    jf = ("default-src 'self'; script-src 'self' https://*.jotform.com https://*.jotfor.ms https://www.googletagmanager.com; frame-src https://*.jotform.com https://*.jotfor.ms; "
+          "img-src 'self' data: https://*.jotform.com https://*.jotfor.ms https://www.google-analytics.com https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://*.jotform.com https://*.jotfor.ms; "
+          "font-src 'self' data: https://*.jotform.com https://*.jotfor.ms; connect-src 'self' https://*.jotform.com https://*.jotfor.ms https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
           "form-action 'self' https://*.jotform.com; base-uri 'self'; object-src 'none'; frame-ancestors 'none'")
     common = "  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n"
     write("_headers", f"/*\n{common}  Content-Security-Policy: {base}\n\n{FORM_PATH}\n  ! Content-Security-Policy\n  Content-Security-Policy: {jf}\n\n/assets/*\n  Cache-Control: public, max-age=604800\n")
